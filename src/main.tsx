@@ -1,13 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { IconContext } from "react-icons";
-import './index.css'
-import App from './App.tsx'
-
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <IconContext.Provider value={{size: "1em", className: "global-class-name" }} >
-      <App />
-    </IconContext.Provider>
-  </StrictMode>,
-)
+import { BrowserRouter } from 'react-router-dom'
+import App from './App'
+import './styles.css'
+createRoot(document.getElementById('root')!).render(<StrictMode><BrowserRouter><App /></BrowserRouter></StrictMode>)
