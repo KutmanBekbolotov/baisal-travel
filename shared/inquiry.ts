@@ -1,0 +1,1 @@
+export type Inquiry={name:string;phone:string;service:string;destination?:string;dates?:string;travelers?:string;message?:string;consent:boolean;id:string;createdAt:string;status:'new'|'contacted'|'closed'};

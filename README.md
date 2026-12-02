@@ -1,73 +1,66 @@
-# React + TypeScript + Vite
+# Baisal Travel
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Новый сайт туристической компании Baisal Travel. React + Vite + TypeScript, NestJS 11, SQLite / Cloudflare D1.
 
-Currently, two official plugins are available:
+## Запуск
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Нужен Node.js 24.
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm ci
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Vite запускается на `http://localhost:5173`, NestJS API — на порту 3001. `/api` проксируется в Nest. SQLite создаётся в `data/baisal.sqlite`, миграции применяются автоматически. Переменные из `.env.example` передавайте через оболочку/платформу. После сборки можно скопировать пример в `.env` и запустить `node --env-file=.env build/server/main.js`. Для разработки используйте `npm run dev:api` и `npm run dev:web` отдельно.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Проверка и production
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm run build
+npm test
+npm start
 ```
+
+Сборка проверяет TypeScript, создаёт клиент в `dist/client`, Node-сервер в `build/server` и Worker в `dist/server/index.js`. API-тест проверяет валидацию, согласие, защиту админки, сохранение после перезапуска, изменение статуса и ограничение повторных заявок. Worker-тест запускает настоящий workerd через Miniflare и проверяет Nest, D1, локальные ресурсы, маршрутизацию и проверку Origin.
+
+## Что есть на сайте
+
+- Главная с анимацией маршрута и появлением секций (с учётом reduced motion).
+- Направления: фильтры, поиск, отдельные страницы и индивидуальный подбор.
+- Шесть услуг, трансферы с выбором маршрута/транспорта, о компании и контакты.
+- Форма заявки: HTML + серверная валидация, honeypot, согласие на обработку, запись в БД, номер заявки, ошибки и повторная отправка.
+- `/admin`: список последних 200 заявок, фильтр и изменение статуса. Ключ хранится только в памяти вкладки.
+- Адаптивная вёрстка, клавиатурная навигация, нативный модальный диалог, локальные шрифты и изображения.
+
+## API
+
+| Метод | Путь | Назначение |
+| --- | --- | --- |
+| GET | `/api/health` | Работоспособность |
+| GET | `/api/catalog` | Направления и услуги |
+| POST | `/api/inquiries` | Новая заявка |
+| GET | `/api/admin/inquiries` | Последние 200 заявок, Bearer token |
+| PATCH | `/api/admin/inquiries/:id` | Статус `new`, `contacted`, `closed`, Bearer token |
+
+`POST /api/inquiries` принимает `name`, `phone`, `service`, `consent: true` и необязательные `destination`, `dates`, `travelers`, `message`, `website` (honeypot). Лимит — пять заявок за 15 минут на хеш IP. Неизвестные поля отклоняются. Успех показывается только после записи в БД. Уведомления в почту/мессенджеры не подключены; менеджер просматривает заявки через `/admin`.
+
+## Переменные окружения
+
+- `PORT` — порт Node API, по умолчанию 3001.
+- `DATABASE_PATH` — SQLite, по умолчанию `./data/baisal.sqlite`. Храните на постоянном томе и резервируйте.
+- `ADMIN_TOKEN` — секрет не короче 32 символов. Без него административные endpoints закрыты. Пример генерации: `openssl rand -hex 32`.
+- `CORS_ORIGIN` — адрес frontend, по умолчанию `http://localhost:5173`.
+
+## Деплой
+
+**Node / Docker.** `docker build -t baisal-travel .`; запустите контейнер с постоянным томом `/data` и переменной `ADMIN_TOKEN`. Nest отдаёт API и production-клиент. Для публичного домена настройте TLS на reverse proxy. Базовый SQLite подходит для одного экземпляра сервера; для горизонтального масштабирования замените репозиторий БД.
+
+**Sites / Cloudflare.** `.openai/hosting.json` объявляет D1 binding `DB`. Миграции в `drizzle/`. Worker использует NestJS application context и тот же `TravelService` / repository, а web request adapter заменяет Express. Это полноценное выполнение Nest на сервере, а не подмена API клиентскими данными. Worker включает все статические ресурсы. `ADMIN_TOKEN` задаётся в runtime-переменных хостинга.
+
+Для проверки Worker вне Sites: `npx wrangler d1 migrations apply baisal-travel --local` и `npx wrangler dev`. Для локального просмотра обычной разработки достаточно `npm run dev`.
+
+## Материалы
+
+Состав услуг, контакты и адрес взяты из предыдущей версии репозитория. Телефоны взяты из старого Footer, а не из заглушки `+996 700 000 000`. Направления используются как идеи персональных поездок: фиксированных цен, гарантий виз, отзывов и неподтверждённых статистик нет.
+
+Фото: Unsplash. Источники изображений: `photo-1514282401047-d79a71a590e8` (hero), `photo-1573843981267-be1999ff37cd` (Мальдивы), `photo-1524231757912-21f4fe3a7200` (Стамбул), `photo-1512453979798-5ea266f8880c` (Дубай), `photo-1528181304800-259b08848526` (Таиланд), `photo-1469474968028-56623f02e42e` (горная иллюстрация), `photo-1500530855697-b586d89ba3ee` (о компании). Горное фото иллюстративное, точное место не заявляется. Шрифты Manrope и Cormorant Garamond (Google Fonts / SIL OFL).
