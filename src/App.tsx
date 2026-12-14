@@ -6,7 +6,7 @@ import { InquiryForm } from './InquiryForm'
 import type { InquiryPreset } from './InquiryForm'
 import { Home, Destinations, DestinationPage, ServicesPage, ServicePage, Transfers, About, Contacts, Privacy, NotFound } from './pages'
 import { Admin } from './Admin'
-import { instagramUrl, phoneHref, whatsappHref, whatsappOnly } from './contact'
+import { instagramUrl, phoneHref, inquiryWhatsappHref, whatsappOnly } from './contact'
 export type OpenInquiry=(preset?:InquiryPreset)=>void;
 export default function App(){
  const [menu,setMenu]=useState(false),[preset,setPreset]=useState<InquiryPreset>({});const dialog=useRef<HTMLDialogElement>(null),lastFocus=useRef<HTMLElement|null>(null);const location=useLocation();
@@ -16,7 +16,7 @@ export default function App(){
    const message = transfer && value.destination
     ? ['Здравствуйте! Хотелось бы узнать стоимость трансфера.', value.destination, value.travelers].filter(Boolean).join('\n')
     : undefined;
-   window.location.assign(whatsappHref(transfer, message));
+   window.location.assign(inquiryWhatsappHref(value.service, message));
    return;
   }
   lastFocus.current=document.activeElement as HTMLElement;setPreset(value);dialog.current?.showModal();}

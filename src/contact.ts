@@ -1,5 +1,6 @@
 import { company } from '../shared/catalog'
 
+export const visaPhone = '+996 508 282 328'
 export const transferPhone = '+996 551 484 820'
 export const instagramUrl = 'https://www.instagram.com/baisal.travel.vip?cnvx=MXZidXRmMmY2a3hzZA=='
 export const whatsappOnly = import.meta.env.VITE_WHATSAPP_ONLY === 'true'
@@ -17,3 +18,8 @@ export function whatsappHref(transfer = false, message?: string) {
 }
 
 export const officeMapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${company.address}, БЦ Азимут`)
+
+export function inquiryWhatsappHref(service?: string, message?: string) {
+  if (service === 'visa') return whatsappPhoneHref(visaPhone, message)
+  return whatsappHref(service === 'transfers', message)
+}
