@@ -8,7 +8,12 @@ export function phoneHref(phone: string) {
   return 'tel:' + phone.replace(/\s/g, '')
 }
 
-export function whatsappHref(transfer = false, message?: string) {
-  const phone = transfer ? transferPhone : company.phone
+export function whatsappPhoneHref(phone: string, message?: string) {
   return 'https://wa.me/' + phone.replace(/\D/g, '') + (message ? '?text=' + encodeURIComponent(message) : '')
 }
+
+export function whatsappHref(transfer = false, message?: string) {
+  return whatsappPhoneHref(transfer ? transferPhone : company.phone, message)
+}
+
+export const officeMapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${company.address}, БЦ Азимут`)
