@@ -1,0 +1,14 @@
+import { company } from '../shared/catalog'
+
+export const transferPhone = '+996 551 484 820'
+export const instagramUrl = 'https://www.instagram.com/baisal.travel.vip?cnvx=MXZidXRmMmY2a3hzZA=='
+export const whatsappOnly = import.meta.env.VITE_WHATSAPP_ONLY === 'true'
+
+export function phoneHref(phone: string) {
+  return 'tel:' + phone.replace(/\s/g, '')
+}
+
+export function whatsappHref(transfer = false, message?: string) {
+  const phone = transfer ? transferPhone : company.phone
+  return 'https://wa.me/' + phone.replace(/\D/g, '') + (message ? '?text=' + encodeURIComponent(message) : '')
+}
